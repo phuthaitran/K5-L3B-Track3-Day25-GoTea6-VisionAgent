@@ -11,7 +11,7 @@
 | Trần Phú Thái | 2A202604001 | Infra & Sweep Lead | Phụ trách host Qwen3-VL-4B trên Colab T4 (ngrok) và chạy `sweep` |
 | Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | Gán nhãn `gold.jsonl` và thêm 13 ảnh (commit `af916fa`); phụ trách chạy `probe`. Ảnh hiện là ảnh minh hoạ tổng hợp, xem mục 1. |
 | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | Viết code (có AI hỗ trợ): `geometry.py`, `overlay.py`, `pipeline.py` (`enforce_consistency`), `probe.py`, `sweep.py` (`find_sweet_spot`), `prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `converter.py` (`to_standard_box`); phụ trách chạy `main`/`overlays` và mục 7. |
-| Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | Phụ trách chạy `stress`, QA và hoàn thiện báo cáo khi có kết quả; chưa có kết quả tại thời điểm viết. |
+| Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | Thiết kế lại 3 ảnh abstention và cập nhật `gold.jsonl` (SHA-256, `evidence_hint`); chạy lại `stress` (baseline + defended) và vẽ lại overlay stress (commit `b940fdb`); QA và viết mục 1, 4, 5, 6, 8 theo kết quả cuối. |
 
 ## 1. Dataset (BYOD)
 

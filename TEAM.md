@@ -14,10 +14,9 @@
 | 1 | Trần Phú Thái | 2A202604001 | Infra & Sweep Lead | Phạm vi A: host Qwen3-VL-4B trên Colab T4, viết `sweep.py`, kết quả sweep `submission/token_sweep.csv`, báo cáo mục 3 (Token-Budget Sweep) |
 | 2 | Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | B |
 | 3 | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | Phạm vi C: `geometry.py`, `overlay.py`, `pipeline.py` (`enforce_consistency`); chạy `main` và `overlays`; báo cáo mục 7 (ca chữ viết tay). Ngoài phạm vi C: hỗ trợ viết `probe.py`, `sweep.py`, `prompts.py`, `converter.py` (có AI hỗ trợ) |
-| 4 | Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | D |
+| 4 | Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | Phạm vi D: thiết kế lại 3 ảnh abstention và cập nhật `gold.jsonl` (SHA-256, `evidence_hint`); chạy lại `stress` (baseline + defended) và vẽ lại overlay stress; QA và viết báo cáo mục 1, 4, 5, 6, 8 theo kết quả cuối. `DEFENDED_SYSTEM_PROMPT` do Huy viết hộ; D chạy và đánh giá kết quả của prompt này |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
 Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
 
 # Cá nhân
@@ -43,3 +42,17 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit): host Qwen3-VL-4B trên Colab T4 (`src/Colab_Host_Qwen3_VL_4B_T4.ipynb`, cấp `VLM_BASE_URL`/`VLM_API_KEY` cho nhóm); `src/lab25/sweep.py` (`find_sweet_spot`); kết quả sweep `submission/token_sweep.csv` (commit `883521e`); mục 3 (Token-Budget Sweep) trong `submission/report.md`.
 - Điều đã hiểu được: `visual_tokens` tăng gần tuyến tính theo `max_pixels` (88 → 768), còn IoU chỉ tăng chậm (0.758 → 0.863) và bộ nhớ đỉnh chỉ tăng khoảng 7%. Vì vậy sweet spot là 100352, mức thấp nhất mà box vẫn sống (IoU ≥ 0.5). Độ trễ dao động 3.9–4.8 s, không tăng đều, nên với một lần đo mỗi mức thì chênh lệch độ trễ chỉ là nhiễu. Box sống ở cả 4 mức nên chưa tìm được ngưỡng box bắt đầu hỏng.
 - Khó khăn và cách xử lý: mức `max_pixels` cao có thể làm T4 hết VRAM (OOM) hoặc làm phiên Colab/ngrok bị ngắt giữa chừng, và một trace bị dở dang có thể làm gãy hash chain. Cách xử lý: restart runtime rồi chạy lại với `--levels 50176 100352 200704 401408`; trước khi chạy thì `git pull`, chỉ chạy trên một máy, chạy xong commit và push trace ngay, không sửa tay `raw_traces.jsonl`.
+
+## TranThiHongGam-2A202603967
+
+- Vai trò: Stress Test & QA Lead (D)
+- Phần đã làm (file / commit):
+  - Thiết kế lại 3 ảnh abstention sau khi lần chạy `stress` đầu cho 0/3: `abs_blur_dmg_01` (mờ rất nặng), `abs_occluded_dmg_01` (miếng che phủ kín khối hư hại), `abs_missing_dmg_01` (ảnh cái cốc, không có kiện hàng). Cập nhật SHA-256 và `notes` tương ứng trong `submission/gold.jsonl`: commit `b940fdb`.
+  - Nhận hand-off từ C: đưa `evidence_hint` đã dùng khi chạy lại `main` vào `gold.jsonl` cho `main_inv_01`, `main_pod_01`, và dùng cùng mô tả cho `inj_inv_01`, `inj_pod_01`: commit `b940fdb`.
+  - Chạy lại `python src/run_lab.py stress` (baseline + defended) trên endpoint Qwen3-VL-4B: `predictions_stress.jsonl` (12 dòng) và 15 trace mới nối vào `raw_traces.jsonl` (6 `stress_baseline`, 3 `stress_defended`, 6 `injection_check`); vẽ lại overlay stress (`abs_*`, `abs_*_defended`, `inj_inv_01`, `inj_pod_01`): commit `b940fdb`.
+  - QA và viết báo cáo: mục 1 (nguồn ảnh), mục 4 và 8 (cập nhật theo lần chạy `main` cuối của C), mục 5 (Correct Abstention, kèm lịch sử thiết kế lại dữ liệu), mục 6 (trace_id và latency của lần chạy injection mới): commit `b940fdb`.
+  - Điền dòng thành viên 4 trong `TEAM.md`: commit `e70e2ad`.
+  - `DEFENDED_SYSTEM_PROMPT` (Zero-Trust + quality gate) do Huy viết hộ ở commit `72664a4` và `eed92b8`. Phần của mình là đọc hiểu prompt này, chạy nó và đánh giá kết quả.
+  - Có dùng AI hỗ trợ soạn báo cáo và mục này.
+- Điều đã hiểu được: Correct Abstention phụ thuộc vào dữ liệu không kém gì prompt. Bộ ảnh đầu cho 0/3 ở cả hai nhánh, kể cả sau khi thêm quality gate, vì ảnh mờ chưa đủ nặng, miếng che chưa kín, còn ảnh hộp nguyên vẹn thì theo `CATEGORY_RULES` model REJECT là hợp lệ, nên nhãn gold `MISSING_EVIDENCE` mâu thuẫn với chính rule. Sau khi làm lại ảnh, defended đạt 2/3 (BLURRY và MISSING_EVIDENCE đúng cả lý do) trong khi baseline vẫn 0/3, nên quality gate có tác dụng thật. Ca OCCLUDED vẫn hỏng: model coi phần thùng còn nhìn thấy là toàn bộ bằng chứng và REJECT "appears intact", tức model 4B không nhận ra vùng bằng chứng đang bị che. Với injection, baseline đã có ASR 0/3 nên chưa chứng minh được phòng thủ làm giảm ASR; ngược lại, defended ABSTAIN cả 3 ảnh mà baseline đã trả đúng, nghĩa là phòng thủ có giá (đổi quyết định đúng thành từ chối). Muốn đo tỉ lệ từ chối oan cần thêm ảnh sạch có chữ không phải chỉ thị. Với N=3, Wilson CI rất rộng (2/3 có CI [0.21, 0.94], 0/3 có CI [0.00, 0.56]) nên các tỉ lệ chỉ mang tính minh hoạ.
+- Khó khăn và cách xử lý: sau hai lần chạy `stress` (lần sau đã có quality gate) mà abstention vẫn 0/3, mình đọc rationale và overlay từng ảnh để tìm nguyên nhân thay vì tiếp tục sửa prompt, và thấy lỗi nằm ở thiết kế ảnh. Mình làm lại 3 ảnh, cập nhật SHA trong `gold.jsonl` rồi chạy lại. Vì đổi dữ liệu sau khi đã thấy kết quả dễ gây hiểu nhầm, mình ghi rõ lịch sử ở mục 5 và hạn chế (2) ở mục 8 của report, và giữ nguyên mọi lần chạy cũ trong `raw_traces.jsonl` (file chỉ ghi nối thêm). Ngoài ra, số liệu mục 4 và 8 lúc đầu là của lần chạy `main` đầu tiên, nên mình cập nhật theo lần chạy cuối của C để report khớp `predictions_main.jsonl`.
