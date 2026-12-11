@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Trần Phú Thái | 2A202604001 | Infra & Sweep Lead | A |
 | 2 | Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | B |
 | 3 | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | C |
 | 4 | Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | D |
