@@ -9,12 +9,12 @@
 
 # Thành viên
 
-| STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
-|---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| STT | Họ và tên      | MSSV        | Vai trò               | Đóng góp chính |
+| --- | -------------- | ----------- | --------------------- | -------------- |
+| 1   | TODO           | TODO        | Infra & Sweep Lead    | TODO           |
+| 2   | TODO           | TODO        | Data & Probe Lead     | TODO           |
+| 3   | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead    | C              |
+| 4   | TODO           | TODO        | Stress Test & QA Lead | TODO           |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
