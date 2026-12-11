@@ -13,9 +13,9 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | BYOD tổng hợp, gold labels, geometry |
+| Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | C |
+| Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | D |
 
 ## 1. Dataset (BYOD)
 
