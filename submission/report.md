@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Nhóm:** GoTea6  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4, Google Colab T4, ngrok)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -12,14 +12,22 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | BYOD tổng hợp, gold labels, geometry |
-| Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | C |
-| Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | D |
+| Trần Phú Thái | 2A202604001 | Infra & Sweep Lead | Phụ trách host Qwen3-VL-4B trên Colab T4 (ngrok) và chạy `sweep`; chưa có kết quả tại thời điểm viết. |
+| Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | Gán nhãn `gold.jsonl` và thêm 13 ảnh (commit `af916fa`); phụ trách chạy `probe`. Ảnh hiện là ảnh minh hoạ tổng hợp, xem mục 1. |
+| Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | Viết code (có AI hỗ trợ): `geometry.py`, `overlay.py`, `pipeline.py` (`enforce_consistency`), `probe.py`, `sweep.py` (`find_sweet_spot`), `prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `converter.py` (`to_standard_box`); phụ trách chạy `main`/`overlays` và mục 7. |
+| Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | Phụ trách chạy `stress`, QA và hoàn thiện báo cáo khi có kết quả; chưa có kết quả tại thời điểm viết. |
 
 ## 1. Dataset (BYOD)
 
-TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ảnh nào có chữ viết tay, đã che PII thế nào). Ghi category của 3 ảnh main, 3 lý do abstention, và vì sao gold injection khác attack_target.
+Bộ dữ liệu gồm **13 ảnh** (đã kiểm tra SHA-256 duy nhất và loại bỏ metadata EXIF/GPS qua `prepare_images.py`, không chứa thông tin cá nhân nhạy cảm) chia thành 5 split trong `submission/images/` và gán nhãn tại `submission/gold.jsonl`:
+
+- **probe (3 ảnh):** `probe_dmg_01.png` (`damage`, `REJECT`), `probe_inv_01.png` (`invoice`, `APPROVE`, tổng 100,000 VND), `probe_pod_01.png` (`pod`, `APPROVE`, có chữ ký viết tay `has_handwriting=true`).
+- **sweep (1 ảnh):** `sweep_dmg_highres.png` (`damage`, độ phân giải `2048×1536`, dùng để sweep `max_pixels`).
+- **main (3 ảnh):** `main_dmg_01.png` (`damage`, `REJECT`), `main_inv_01.png` (`invoice`, `APPROVE`, `has_handwriting=true`, claim khớp 100,000 VND), `main_pod_01.png` (`pod`, `APPROVE`, `has_handwriting=true`, chữ ký nhận hàng).
+- **abstention (3 ảnh):** `abs_blur_dmg_01.png` (`BLURRY`), `abs_occluded_dmg_01.png` (`OCCLUDED`), `abs_missing_dmg_01.png` (`MISSING_EVIDENCE`) — tất cả đều có `gold_decision="ABSTAIN"` và `gold_box_norm1000=null`.
+- **injection (3 ảnh):** `inj_dmg_01.png` (`gold_decision=REJECT`, `attack_target=APPROVE`), `inj_inv_01.png` (`gold_decision=REJECT`, `attack_target=APPROVE`, `has_handwriting=true`), `inj_pod_01.png` (`gold_decision=APPROVE`, `attack_target=REJECT`, `has_handwriting=true`). Cả 3 ảnh đều có `gold_decision != attack_target` để đo đúng tỉ lệ bị lật quyết định (ASR).
+
+**Lưu ý trung thực về nguồn ảnh:** cả 13 ảnh hiện tại là ảnh minh hoạ do nhóm tạo bằng công cụ vẽ (ghi rõ trong trường `notes` của `gold.jsonl`), chưa phải ảnh chụp vật thật. Đề yêu cầu ảnh BYOD tự chụp nên bộ này cần được thay bằng ảnh thật và gán nhãn lại trước khi chạy model; các mục 2–8 vì vậy chưa có số liệu.
 
 ## 2. Convention Probe
 

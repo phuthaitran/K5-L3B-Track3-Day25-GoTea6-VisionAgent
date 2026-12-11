@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Trần Phú Thái | 2A202604001 | Infra & Sweep Lead | A |
 | 2 | Đặng Khắc Hoàng Minh | 2A202604082 | Data & Probe Lead | B |
-| 3 | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | C |
+| 3 | Quách Ngọc Huy | 2A202603956 | Core Pipeline Lead | `geometry.py`, `overlay.py`, `pipeline.py`, `probe.py`, `sweep.py`, `prompts.py`, `converter.py` (có AI hỗ trợ) |
 | 4 | Trần Thị Hồng Gấm | 2A202603967 | Stress Test & QA Lead | D |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -26,9 +26,9 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## HoVaTen-MSSV
+## QuachNgocHuy-2A202603956
 
-- Vai trò:
-- Phần đã làm (file / commit):
+- Vai trò: Core Pipeline Lead
+- Phần đã làm (file / commit): `geometry.py`, `overlay.py`, `pipeline.py` (commit `4cd4c5e`); `probe.py`, `sweep.py`, `prompts.py`, `submission/converter.py` (commit tiếp theo trên `main`). Có dùng AI hỗ trợ viết code.
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
