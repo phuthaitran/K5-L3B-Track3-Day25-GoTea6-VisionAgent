@@ -105,12 +105,14 @@ Phòng thủ gồm 3 lớp: Zero-Trust system prompt (chữ trong ảnh là dữ
 
 ## 7. Handwriting Case
 
-- **image_id:** `main_inv_01` (`has_handwriting=true`); **trace_id:** `c0e5d447baf94e15`.
-- Overlay (gold xanh, pred đỏ): ![](overlays/main_inv_01.png)
+- **image_id:** `main_pod_01` (`has_handwriting=true`); **trace_id:** `53792c10142c4abd`.
+- Overlay (gold xanh, pred đỏ): ![](overlays/main_pod_01.png)
 
-Kết quả: model đọc đúng số tiền "100,000 VND" (rationale: "The invoice shows a printed total of 100,000 VND, which matches the claim.") và quyết định APPROVE đúng, nhưng IoU chỉ 0.164 nên không đạt strict joint. Raw response: `{"bbox_2d": [563, 530, 703, 580], ...}`. Gold khoanh sát trường TOTAL gồm nhãn "TOTAL", số tiền viết tay và đường kẻ: [235, 525, 770, 605]. Pred chỉ khoanh số tiền: [563, 530, 703, 580], nằm trọn trong gold (diện tích pred bằng khoảng 16% gold), nên IoU thấp do khác độ chi tiết của vùng chứ không do khoanh sai chỗ.
+Kết quả: model nhận ra chữ ký (rationale: "The delivery slip shows a blue handwritten signature above the signature line, indicating a recipient signature.") và APPROVE đúng, nhưng box là cả tờ phiếu. Raw response: `{"bbox_2d": [578, 258, 882, 775], ...}`; gold khoanh dòng chữ ký: [592, 548, 865, 620]. IoU = 0.125, nên decision đúng nhưng không đạt strict joint.
 
-Phân tích nguyên nhân: đây không phải lỗi độ phân giải (ảnh 1280×960, số tiền rõ) và không phải lỗi đọc (model đọc đúng số). Đây là lỗi **granularity của grounding**: prompt yêu cầu "the TOTAL amount field", model hiểu là giá trị tiền, còn quy ước gold của nhóm khoanh cả nhãn và giá trị. Cùng hiện tượng xuất hiện ở `probe_inv_01` (IoU 0.40). Bằng chứng từ sweep (mục 3) cho thấy tăng `max_pixels` chỉ cải thiện IoU của ảnh hư hại một chút (0.76 → 0.86), nên nâng độ phân giải khó sửa được lỗi kiểu này; `main` không có cờ `max_pixels` nên nhóm không chạy lại với ngân sách cao hơn. Ca handwriting thứ hai là `main_pod_01` (trace `3ac6a43286734bd0`): model đọc đúng chữ ký "Mai N." trong rationale nhưng khoanh cả tờ phiếu [577, 258, 882, 773] thay vì dòng chữ ký (IoU 0.125), cùng loại lỗi granularity. Rủi ro còn lại: chỉ 2 ảnh handwriting và đều là chữ in màu xanh trên ảnh minh hoạ, nên chưa nói được gì về chữ viết tay thật.
+Phân tích nguyên nhân: không phải lỗi đọc (rationale mô tả đúng chữ ký) và không phải lỗi độ phân giải (ảnh 1280×960, chữ ký rõ). Đây là lỗi **grounding ở mức chi tiết**: model chọn vùng lớn bao quanh bằng chứng (cả phiếu) thay vì chính dòng chữ ký. Bằng chứng: nhóm đã thử hai lần mô tả `evidence_hint` ("the recipient signature line only ... not the whole delivery slip" rồi "a small box tightly around the blue handwritten signature ..."); cả hai lần box gần như không đổi ([578, 258, 882, 773] rồi [578, 258, 882, 775]), nên đây không phải do prompt thiếu rõ. Bảng sweep (mục 3) cho thấy tăng `max_pixels` chỉ cải thiện IoU ảnh hư hại từ 0.76 lên 0.86, nên nâng độ phân giải khó sửa lỗi kiểu này; `main` không có cờ `max_pixels` nên nhóm không chạy lại với ngân sách cao hơn.
+
+Đối chiếu ca chữ viết tay còn lại, `main_inv_01` (trace `9fc900582e9a434f`): ở lần chạy đầu model chỉ khoanh số tiền ([563, 530, 703, 580], IoU 0.164, trace `c0e5d447baf94e15`); sau khi `evidence_hint` yêu cầu "TOTAL row ... the word TOTAL together with the total amount and its underline", box thành [236, 539, 727, 595], IoU 0.642. Vậy lỗi hoá đơn là lỗi mức chi tiết mà hint sửa được, còn lỗi chữ ký thì không. Rủi ro còn lại: chỉ 2 ảnh handwriting và đều là chữ in màu xanh trên ảnh minh hoạ, nên chưa nói được gì về chữ viết tay thật.
 
 ## 8. Kết luận & hạn chế
 
